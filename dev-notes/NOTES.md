@@ -55,3 +55,6 @@ Per character the game has 39 upgrade ids (switch in FUN_00224890 up to 0x26), g
 ## Status 2026-12-16 (v0.1.2)
 Live-tested: upgrade grant (Gandalf id 33 showed Purchased on his upgrade screen). PINE is single-client; PCSX2 crashed twice while my scripts were attached (cause unknown, logs overwritten on restart).
 Characters/levels are NOT locked in game. Static look: character availability is computed per level (FUN_00227920/FUN_00226200, state array at +0x124), levels open from earlier clears; no single flag. Locking is client-side only, so the world/YAML stays frozen. Client has /unlocked and warns when you clear something you have not received.
+
+## Real upgrade names (v0.1.3)
+Names come from the game's text table, found decompressed in EE RAM (a PCSX2 save state's eeMemory.bin, ~0x1048300) as key\0text pairs (upgradeAraHealth1 -> Strength of Stone ...). Per-character upgrade lists = the UI slot pages at 0x280d40 (37 ids per page, 39 = divider); name keys = pointer table at 0x278498, row = id-2. 78 shuffled upgrades (13 shared + 65 per character type). Free from the start and not shuffled: ids 0-7, 11, 15.
