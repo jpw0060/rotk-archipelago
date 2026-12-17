@@ -12,7 +12,7 @@ import Utils
 from CommonClient import CommonContext, ClientCommandProcessor, gui_enabled, logger, get_base_parser, server_loop
 from NetUtils import ClientStatus
 
-from .data import CHARACTERS, LEVELS, GOAL_LEVEL, upgrade_grants
+from .data import CHARACTERS, LEVELS, GOAL_LEVEL, upgrade_grants, clear_locations
 from .pine import GAME_ID, Pine
 from . import LOCATION_IDS, ITEM_IDS
 
@@ -24,6 +24,7 @@ LEVEL_MASK = (1 << len(LEVELS)) - 1   # bits 0..12 = level table index
 
 
 GRANTS = upgrade_grants()
+CLEARS = clear_locations()
 ITEM_NAMES = {v: k for k, v in ITEM_IDS.items()}
 
 
@@ -53,6 +54,12 @@ def grant_upgrades(pine: Pine, received_names: set[str]) -> int:
 
 
 class RotkCommandProcessor(ClientCommandProcessor):
+    def _cmd_unlocked(self):
+        """List the characters and levels you have received (the rest are off limits)."""
+        chars, levels = self.ctx.owned()
+        self.output("Characters: " + (", ".join(chars) or "none"))
+        self.output("Levels: " + (", ".join(levels) or "none"))
+
     def _cmd_game(self):
         """Show the PCSX2 connection state."""
         self.output(f"PCSX2: {'connected' if self.ctx.pine_ok else 'not connected'}")
@@ -75,6 +82,10 @@ class RotkContext(CommonContext):
             await super().server_auth(password_requested)
         await self.get_username()
         await self.send_connect()
+
+    def owned(self):
+        got = {ITEM_NAMES.get(i.item) for i in self.items_received}
+        return ([c for c in CHARACTERS if c in got], [n for n, _ in LEVELS if n in got])
 
     def on_package(self, cmd: str, args: dict):
         if cmd == "Connected":
@@ -137,6 +148,11 @@ async def game_watcher(ctx: RotkContext):
         names, goal = clears_to_locations(masks)
         ids = [LOCATION_IDS[n] for n in names if LOCATION_IDS[n] not in ctx.sent_ids]
         if ids:
+            chars, levels = ctx.owned()
+            for name, level, char in CLEARS:
+                if LOCATION_IDS[name] in ids and (level not in levels or (char and char not in chars)):
+                    logger.warning(f"{name}: you have not received "
+                                   f"{level if level not in levels else char} yet (the check still counts).")
             ctx.sent_ids.update(ids)
             await ctx.send_msgs([{"cmd": "LocationChecks", "locations": ids}])
             logger.info("Sent %d check(s)" % len(ids))

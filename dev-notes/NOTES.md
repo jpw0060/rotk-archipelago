@@ -52,5 +52,6 @@ The profile has 3 copies at base + m*0x988 (m=0,1,2). After clearing Paths of th
 Upgrade ownership (FUN_00223dc0): stat id (upgradeId>>5)+2, bit upgradeId&31, read in copy m=2 -> char record words 2.. . Default 0x80ff = bits 0-7 and 15 owned from the start.
 Per character the game has 39 upgrade ids (switch in FUN_00224890 up to 0x26), grouped in "Level N" tiers of ~4 with XP costs, plus a fellowship ("all") column. The world's current upgrade items (Health/Range/Devastating/Ability per type) do NOT match that structure: redesign before locking upgrades.
 
-## Upgrade ids (confirmed from the game's live records) and granting
-Record table (live, pointer at 0x2972d8, 0x98 bytes each; first word = 4-char key): 0-2 spd1-3, 3-4 frc1-2, 5 kick, 6 parr, 7 kll1 (owned at start), 8-10 lnk1-3, 11-14 dvs1-4, 15-19 rgd1-5 (rgd1 owned at start), 20-27 cmb1-8, 28-30 abl1-3, 31-35 hlt1-5, 36 damg, 37 perf, 38 ris1. Owned bit = id&31 of word 2+(id>>5) in the character record. The client grants received upgrades by OR-ing the bit into all three profile copies (guarded by word2 & 0xff == 0xff). Not yet tested against the live game (offline test with a fake PINE only).
+## Status 2026-12-16 (v0.1.2)
+Live-tested: upgrade grant (Gandalf id 33 showed Purchased on his upgrade screen). PINE is single-client; PCSX2 crashed twice while my scripts were attached (cause unknown, logs overwritten on restart).
+Characters/levels are NOT locked in game. Static look: character availability is computed per level (FUN_00227920/FUN_00226200, state array at +0x124), levels open from earlier clears; no single flag. Locking is client-side only, so the world/YAML stays frozen. Client has /unlocked and warns when you clear something you have not received.
