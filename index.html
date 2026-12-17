@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return of the King: Archipelago</title>
+<style>
+:root{--bg:#14110d;--card:#1f1a13;--ink:#ece4d2;--dim:#a99f89;--gold:#d4a84b;--line:#3a3122}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:46rem;margin:0 auto;padding:3rem 1.25rem 5rem}
+h1{font-size:2.2rem;line-height:1.15;margin:0 0 .4rem;color:var(--gold);letter-spacing:.01em}
+h2{margin:2.6rem 0 .6rem;font-size:1.35rem;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:.3rem}
+p,li{color:var(--ink)} .lead{color:var(--dim);font-size:1.1rem;margin-top:0}
+a{color:var(--gold)} a:hover{color:#f0cf85}
+code,pre{font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px}
+code{padding:.1em .35em} pre{padding:.9rem 1rem;overflow:auto;line-height:1.45}
+.stats{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.4rem 0}
+.stat{flex:1 1 8rem;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.7rem .9rem}
+.stat b{display:block;font-size:1.6rem;color:var(--gold)} .stat span{color:var(--dim);font-size:.9rem}
+.note{background:var(--card);border-left:3px solid var(--gold);padding:.7rem 1rem;margin:1.2rem 0;border-radius:0 4px 4px 0}
+.btn{display:inline-block;background:var(--gold);color:#1a1409;text-decoration:none;padding:.55rem 1rem;border-radius:4px;font-weight:bold;margin:.2rem .4rem .2rem 0}
+.btn:hover{background:#f0cf85;color:#1a1409}
+footer{margin-top:3rem;color:var(--dim);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>The Lord of the Rings: The Return of the King<br>for Archipelago</h1>
+<p class="lead">Play the 2003 action game in a multiworld randomizer. Your level clears are checks, and your characters, levels and upgrades arrive from other players.</p>
+
+<div class="stats">
+<div class="stat"><b>118</b><span>locations</span></div>
+<div class="stat"><b>9</b><span>characters</span></div>
+<div class="stat"><b>13</b><span>levels</span></div>
+<div class="stat"><b>74</b><span>items</span></div>
+</div>
+
+<h2>How it works today</h2>
+<p>This is a <strong>manual</strong> world made by Zojalyx. Archipelago has no connection to the game, so you do the bookkeeping in the Manual Client:</p>
+<ol>
+<li>Pick a starting character and level in the client, then play them.</li>
+<li>Clear a level with a character, then click that location in the client to send the check.</li>
+<li>When an item arrives (a character, level or progressive upgrade), you unlock or buy it yourself in the game.</li>
+<li>Finish the Crack of Doom with the Fellowship, then click the goal.</li>
+</ol>
+<div class="note">Per the world's README: beat Crack of Doom first and bring every character to level 20 without buying upgrades, so cheat codes are unlocked and you can level up quickly. Details are in the <a href="https://github.com/Zojalyx/Return-of-the-King-AP-Manual#readme">world's own README</a>.</div>
+
+<h2>Join a game</h2>
+<ol>
+<li>Install <a href="https://github.com/ArchipelagoMW/Archipelago/releases">Archipelago</a>.</li>
+<li>Download the two files below from the <a href="https://github.com/Zojalyx/Return-of-the-King-AP-Manual/releases/tag/V1.7">V1.7 release</a> (latest at time of writing) and put them in Archipelago's <code>lib/worlds</code> folder:
+<ul><li><code>manual_thelordoftheringsthereturnoftheking_zojalyx.apworld</code></li><li><a href="https://raw.githubusercontent.com/Zojalyx/Return-of-the-King-AP-Manual/HEAD/manual_stable_20241119.apworld"><code>manual_stable_20241119.apworld</code></a>, the Manual base this world may need (from the repository's main files)</li></ul></li>
+<li>Download <a href="ROTK.yaml">ROTK.yaml</a>, set your player name, and send it to the host before the deadline.</li>
+<li>When the room is ready, open Archipelago Launcher, choose <b>Manual Client</b>, and connect with the room address and your name.</li>
+</ol>
+<p>
+<a class="btn" href="ROTK.yaml" download>Download ROTK.yaml</a>
+<a class="btn" href="https://github.com/Zojalyx/Return-of-the-King-AP-Manual/releases/tag/V1.7">World files (V1.7)</a>
+</p>
+
+<h2>Automatic mode (in development)</h2>
+<p>I'm building a client that makes this behave like a normal Archipelago game: it reads the emulator's memory, sends a check when you clear a level, and keeps characters, levels and upgrades locked until the server sends them. It targets the PAL PlayStation 2 release (<code>SLES-52017</code>) running in PCSX2.</p>
+<p>Status: the save-data layout has been traced in the game's code but not yet confirmed in a running game. <strong>It is not released.</strong> Until it is, play with the manual client above. Progress notes are in the <a href="https://github.com/jpw0060/rotk-archipelago/tree/main/dev-notes">dev-notes</a> folder of this repository.</p>
+
+<h2>Credits</h2>
+<p>The Archipelago world, locations and items are by <a href="https://github.com/Zojalyx">Zojalyx</a>; this page only links to their files. <a href="https://archipelago.gg">Archipelago</a> is by its community. This is an unofficial fan project and is not affiliated with the game's publishers.</p>
+<footer>Page source: <a href="https://github.com/jpw0060/rotk-archipelago">jpw0060/rotk-archipelago</a></footer>
+</main>
+</body>
+</html>

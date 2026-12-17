@@ -1,0 +1,12 @@
+# Minimal Archipelago YAML for the Return of the King manual world.
+# Change "name" to your player name (16 characters max), then send this file in.
+name: YourName
+description: Return of the King manual
+game: Manual_TheLordoftheRingsTheReturnoftheKing_Zojalyx
+requires:
+  version: 0.5.1
+
+Manual_TheLordoftheRingsTheReturnoftheKing_Zojalyx:
+  progression_balancing: 50
+  accessibility: full
+  filler_traps: 0
