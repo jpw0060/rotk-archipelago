@@ -62,3 +62,6 @@ class Pine:
         body = b"".join(struct.pack("<BI", 2, a) for a in addrs)
         data = self._call(body)
         return list(struct.unpack("<%dI" % len(addrs), data[:4 * len(addrs)]))
+
+    def write32(self, addr: int, value: int) -> None:
+        self._call(struct.pack("<BII", 6, addr, value))

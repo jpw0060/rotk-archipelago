@@ -10,6 +10,6 @@ Lord of the Rings Return of the King:
   # Which character and level are open from the start ("random" picks one).
   starting_character: random
   starting_level: random
-  # Percent of the 98 upgrades that are shuffled into the multiworld.
+  # Percent of the 93 upgrades that are shuffled into the multiworld.
   # The rest are available from the start.
   upgrade_percentage: 60

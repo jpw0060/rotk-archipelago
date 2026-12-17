@@ -33,16 +33,16 @@ footer{margin-top:3rem;color:var(--dim);font-size:.9rem}
 <div class="stat"><b>109</b><span>locations</span></div>
 <div class="stat"><b>9</b><span>characters</span></div>
 <div class="stat"><b>13</b><span>levels</span></div>
-<div class="stat"><b>121</b><span>item names</span></div>
+<div class="stat"><b>116</b><span>item names</span></div>
 </div>
 
 <h2>How it works</h2>
 <p>This is a native Archipelago world with its own client. You play the <strong>PAL PlayStation 2</strong> release (<code>SLES-52017</code>) in <strong>PCSX2</strong>. Clearing a level with a character is a check, and the client reads your clears straight from the emulator and sends them for you. The goal is to clear the Crack of Doom.</p>
 <ul>
 <li><b>Locations:</b> 109, one for each level cleared with each character (Helm's Deep is a single clear).</li>
-<li><b>Items:</b> the 9 characters, the 13 levels and 98 upgrades (a share of them you set in the YAML), plus filler.</li>
+<li><b>Items:</b> the 9 characters, the 13 levels and 93 upgrades (a share of them you set in the YAML), plus filler.</li>
 </ul>
-<div class="note"><strong>Status:</strong> sending checks and the goal is automatic and tested end to end against a local server. <strong>Locking</strong> characters, levels and upgrades until they arrive is not in the game yet, so for now you follow the item rules yourself: only play characters and levels you have received, and buy upgrades once you have them. The version is <code>0.1.0</code>.</div>
+<div class="note"><strong>Status (v0.1.1):</strong> sending checks and the goal is automatic, and so is receiving upgrades: when one arrives the client switches it on for the right characters straight away, whatever your XP. Locking characters and levels until they arrive is not in the game yet, so follow those two rules yourself, and don't buy upgrades that are in the shuffle (they will be sent to you).</div>
 
 <h2>Join a game</h2>
 <ol>

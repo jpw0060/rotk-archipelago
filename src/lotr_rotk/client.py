@@ -12,15 +12,44 @@ import Utils
 from CommonClient import CommonContext, ClientCommandProcessor, gui_enabled, logger, get_base_parser, server_loop
 from NetUtils import ClientStatus
 
-from .data import CHARACTERS, LEVELS, GOAL_LEVEL
+from .data import CHARACTERS, LEVELS, GOAL_LEVEL, upgrade_grants
 from .pine import GAME_ID, Pine
-from . import LOCATION_IDS
+from . import LOCATION_IDS, ITEM_IDS
 
 GAME = "Lord of the Rings Return of the King"
 PROFILE = 0x2F2390          # profile base (mode 0 = single player)
 CHAR_REC = 0x244            # per-character records start
 CHAR_STRIDE = 0x3C
 LEVEL_MASK = (1 << len(LEVELS)) - 1   # bits 0..12 = level table index
+
+
+GRANTS = upgrade_grants()
+ITEM_NAMES = {v: k for k, v in ITEM_IDS.items()}
+
+
+def grant_upgrades(pine: Pine, received_names: set[str]) -> int:
+    """Set the owned bit for every received upgrade, in all three profile copies. Returns bits written.
+    Only touches a record whose first eight upgrades (always owned) are present, i.e. a loaded profile."""
+    todo = []   # (addr, bit)
+    for name in received_names:
+        chars, gid = GRANTS[name]
+        word = 2 + (gid >> 5)
+        for c in chars:
+            for m in range(3):
+                base = PROFILE + m * BLOCK + CHAR_REC + c * CHAR_STRIDE
+                todo.append((base, base + word * 4, 1 << (gid & 31)))
+    if not todo:
+        return 0
+    cur = pine.read32_many([a for _, a, _ in todo] + [b + 8 for b in sorted({b for b, _, _ in todo})])
+    guard = dict(zip(sorted({b for b, _, _ in todo}), cur[len(todo):]))
+    written = 0
+    for (base, addr, bit), val in zip(todo, cur):
+        if (guard[base] & 0xFF) != 0xFF:
+            continue                      # profile not loaded yet
+        if not val & bit:
+            pine.write32(addr, val | bit)
+            written += 1
+    return written
 
 
 class RotkCommandProcessor(ClientCommandProcessor):
@@ -111,6 +140,13 @@ async def game_watcher(ctx: RotkContext):
             ctx.sent_ids.update(ids)
             await ctx.send_msgs([{"cmd": "LocationChecks", "locations": ids}])
             logger.info("Sent %d check(s)" % len(ids))
+        got = {ITEM_NAMES[i.item] for i in ctx.items_received if ITEM_NAMES.get(i.item) in GRANTS}
+        try:
+            n = grant_upgrades(ctx.pine, got)
+        except (OSError, ConnectionError):
+            n = 0
+        if n:
+            logger.info("Granted %d upgrade bit(s)" % n)
         if goal and not ctx.goal_sent:
             ctx.goal_sent = True
             await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])

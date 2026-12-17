@@ -46,3 +46,11 @@ Scene-index -> level-id table at 0x288b40: indices 0..12 map to ids 0..12 (ident
 Mark-clear fn FUN_00223e80: when id 2 is set it also sets id 15; id 14 also sets 11. That is why the game's completion list uses 15 instead of 2.
 The profile has 18 ids (0..17); the client should only watch bits 0..12 of word0 of each char record.
 Names for those bits still use the manual's guesses (see data.py). Verify 1-2 more levels when convenient.
+
+## Profile copies and upgrades (2026-12-16, observed + static)
+The profile has 3 copies at base + m*0x988 (m=0,1,2). After clearing Paths of the Dead with Aragorn and buying upgrades: m=1 and m=2 had the new clear (word0 bit1), m=0 did not. m=2 additionally had Aragorn word2 = 0x900180ff (was 0x80ff: bits 16,28,31 = purchases), and extra XP (word7/8 as float). So m=2 looks like the live copy, m=1 a checkpoint, m=0 the last saved/loaded. Client ORs all three for clears.
+Upgrade ownership (FUN_00223dc0): stat id (upgradeId>>5)+2, bit upgradeId&31, read in copy m=2 -> char record words 2.. . Default 0x80ff = bits 0-7 and 15 owned from the start.
+Per character the game has 39 upgrade ids (switch in FUN_00224890 up to 0x26), grouped in "Level N" tiers of ~4 with XP costs, plus a fellowship ("all") column. The world's current upgrade items (Health/Range/Devastating/Ability per type) do NOT match that structure: redesign before locking upgrades.
+
+## Upgrade ids (confirmed from the game's live records) and granting
+Record table (live, pointer at 0x2972d8, 0x98 bytes each; first word = 4-char key): 0-2 spd1-3, 3-4 frc1-2, 5 kick, 6 parr, 7 kll1 (owned at start), 8-10 lnk1-3, 11-14 dvs1-4, 15-19 rgd1-5 (rgd1 owned at start), 20-27 cmb1-8, 28-30 abl1-3, 31-35 hlt1-5, 36 damg, 37 perf, 38 ris1. Owned bit = id&31 of word 2+(id>>5) in the character record. The client grants received upgrades by OR-ing the bit into all three profile copies (guarded by word2 & 0xff == 0xff). Not yet tested against the live game (offline test with a fake PINE only).
