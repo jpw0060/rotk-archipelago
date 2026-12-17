@@ -61,3 +61,6 @@ Names come from the game's text table, found decompressed in EE RAM (a PCSX2 sav
 
 ## Locking (v0.1.4, written 2026-12-16, NOT yet live-tested)
 Game gates: FUN_00224460(char,level,mode) == (FUN_00224490 == 2) decides selectability (FUN_00226200 -> state 5); FUN_00223fe0(level,mode) gates level availability (called from 224490, 1f4bd0, 25cbf0, 2478f0). Both replaced by pnach (patches/SLES-52017_9771C478.pnach) with mask lookups: locked-char mask 0x2F7E04, locked-level mask 0x2F7E08 (zero gap in .bss/data, referenced by nothing). Masks zero = everything open, so no client = free play. Client (apply_locks) writes masks each tick. Code written only by pnach at boot, client writes data only (PCSX2 may not drop recompiled blocks for PINE code writes). Helm's Deep Gandalf-only rule is not enforced.
+
+## Locking verified live (2026-12-16)
+Works on PCSX2 2.8.2: only received characters selectable, only received levels startable. Needed: gamesettings ini `[Patches] Enable = ROTK Archipelago Lock` (pnach alone is found but disabled). King of the Dead will not start if the bonus-level bits (13+) of the level mask are locked, so the client only locks bits 0..12.

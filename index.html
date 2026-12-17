@@ -42,7 +42,7 @@ footer{margin-top:3rem;color:var(--dim);font-size:.9rem}
 <li><b>Locations:</b> 109, one for each level cleared with each character (Helm's Deep is a single clear).</li>
 <li><b>Items:</b> the 9 characters, the 13 levels and 78 upgrades with their in-game names (a share of them you set in the YAML), plus filler.</li>
 </ul>
-<div class="note"><strong>Status (v0.1.3):</strong> sending checks and the goal is automatic, and so is receiving upgrades: when one arrives the client switches it on for the right characters straight away, whatever your XP. Characters and levels are <strong>not locked in the game yet</strong>: only play the ones you have received (type <code>/unlocked</code> in the client to list them; it also warns when you clear something you haven't received), and don't buy upgrades that are in the shuffle.</div>
+<div class="note"><strong>Status (v0.1.4):</strong> checks, the goal, upgrades <em>and the locks</em> are automatic. Characters and levels you haven't received can't be selected: the client tells the game what you have, using a small patch file for PCSX2 (step 5 below). Tested live on PCSX2 2.8.2 for Mac. Don't buy upgrades that are in the shuffle. Without the client running, everything in the game is open.</div>
 
 <h2>Join a game</h2>
 <ol>
@@ -50,6 +50,7 @@ footer{margin-top:3rem;color:var(--dim);font-size:.9rem}
 <li>Download <a href="lotr_rotk.apworld">lotr_rotk.apworld</a> and put it in Archipelago's <code>custom_worlds</code> folder, or double-click it so the Launcher installs it.</li>
 <li>Download <a href="ROTK.yaml">ROTK.yaml</a>, set your player name and options, and send it to the host before the deadline.</li>
 <li>In PCSX2, open Settings, choose Advanced, and turn on <b>Enable PINE</b> (tick Settings, Show Advanced Settings first if you can't see it). Start the game from a profile you are happy to play from.</li>
+<li>Install the lock patch: copy <a href="SLES-52017_9771C478.pnach">SLES-52017_9771C478.pnach</a> into <code>~/Library/Application Support/PCSX2/patches/</code> and <a href="SLES-52017_9771C478.ini">SLES-52017_9771C478.ini</a> into <code>~/Library/Application Support/PCSX2/gamesettings/</code> (if that ini already exists, just add its two lines to yours). Then fully restart the game.</li>
 <li>Open the Archipelago Launcher, choose <b>Return of the King Client</b>, connect with the room address and your player name, and play.</li>
 </ol>
 <p>

@@ -33,9 +33,10 @@ LOCK_LEVELS = 0x2F7E08
 
 
 def apply_locks(pine: Pine, chars: list[str], levels: list[str]) -> None:
+    # Bits above the 13 story levels stay open: the game refuses to start King of the Dead if they are locked.
     """Tell the game's character/level checks what has been received (needs the pnach patch)."""
     want_c = sum(1 << i for i, c in enumerate(CHARACTERS) if c not in chars)
-    want_l = 0xFFFFFFFF & ~sum(1 << i for i, (n, _) in enumerate(LEVELS) if n in levels)
+    want_l = LEVEL_MASK & ~sum(1 << i for i, (n, _) in enumerate(LEVELS) if n in levels)
     cur = pine.read32_many([LOCK_CHARS, LOCK_LEVELS])
     if cur[0] != want_c:
         pine.write32(LOCK_CHARS, want_c)
