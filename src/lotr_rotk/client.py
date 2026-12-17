@@ -181,7 +181,7 @@ async def game_watcher(ctx: RotkContext):
             n = 0
         if n:
             logger.info("Granted %d upgrade bit(s)" % n)
-        if goal and not ctx.goal_sent:
+        if goal and not ctx.goal_sent and len(ctx.owned()[1]) == len(LEVELS):
             ctx.goal_sent = True
             await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
 

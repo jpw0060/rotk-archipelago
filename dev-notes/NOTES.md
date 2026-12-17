@@ -64,3 +64,6 @@ Game gates: FUN_00224460(char,level,mode) == (FUN_00224490 == 2) decides selecta
 
 ## Locking verified live (2026-12-16)
 Works on PCSX2 2.8.2: only received characters selectable, only received levels startable. Needed: gamesettings ini `[Patches] Enable = ROTK Archipelago Lock` (pnach alone is found but disabled). King of the Dead will not start if the bonus-level bits (13+) of the level mask are locked, so the client only locks bits 0..12.
+
+## v0.1.5 (2026-12-16)
+Pair tests all passed with only that char+level open (Faramir/BlackGate, Merry/Courtyard, Pippin/Osgiliath, Sam/TopOfWall, Frodo/Shelob, Gimli/CirithUngol, Gandalf/CrackOfDoom). Helm's Deep: vanilla popup "already completed, finish Crack of Doom to play again" (FUN_0025c890 case 0x2000, gated by FUN_00224ad0) so only once per profile; world now makes Helm's Deep Clear need Gandalf and forces Gandalf start if Helm's Deep is the start level. Victory now needs all 13 levels + any character; client only sends the goal when all levels are received.

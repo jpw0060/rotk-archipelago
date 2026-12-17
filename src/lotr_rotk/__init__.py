@@ -54,6 +54,8 @@ class RotkWorld(World):
         r = self.random
         self.start_char = CHARACTERS[self.options.starting_character.value]
         self.start_level = LEVEL_NAMES[self.options.starting_level.value]
+        if self.start_level == "Helm's Deep":
+            self.start_char = "Gandalf"   # Helm's Deep is Gandalf-only in the game
         names = [u for u, _ in UPGRADES]
         n_pool = round(len(names) * self.options.upgrade_percentage.value / 100)
         pool = set(r.sample(names, n_pool))
@@ -80,12 +82,12 @@ class RotkWorld(World):
             loc = RotkLocation(self.player, name, LOCATION_IDS[name], menu)
             menu.locations.append(loc)
             if char is None:
-                set_rule(loc, lambda s, l=level: s.has(l, self.player))
+                set_rule(loc, lambda s, l=level: s.has(l, self.player) and s.has("Gandalf", self.player))
             else:
                 set_rule(loc, lambda s, l=level, c=char: s.has(l, self.player) and s.has(c, self.player))
         victory = RotkLocation(self.player, "Victory", None, menu)
         victory.place_locked_item(RotkItem("Victory", ItemClassification.progression, None, self.player))
-        set_rule(victory, lambda s: s.has(GOAL_LEVEL, self.player) and s.has_any(CHARACTERS, self.player))
+        set_rule(victory, lambda s: s.has_all(LEVEL_NAMES, self.player) and s.has_any(CHARACTERS, self.player))
         menu.locations.append(victory)
         self.multiworld.completion_condition[self.player] = lambda s: s.has("Victory", self.player)
 
