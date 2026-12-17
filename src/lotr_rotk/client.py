@@ -55,9 +55,15 @@ class RotkContext(CommonContext):
                 logger.info("Received: " + self.item_names.lookup_in_game(item.item))
 
 
+BLOCK = 0x988   # the profile holds 3 copies; clears show up in the live copies first
+
+
 def read_clears(pine: Pine) -> list[int]:
-    """Return the cleared-level bitmask for each character (9 values)."""
-    return pine.read32_many([PROFILE + CHAR_REC + c * CHAR_STRIDE for c in range(len(CHARACTERS))])
+    """Return the cleared-level bitmask for each character (9 values), OR-ed over the profile copies."""
+    n = len(CHARACTERS)
+    vals = pine.read32_many([PROFILE + m * BLOCK + CHAR_REC + c * CHAR_STRIDE
+                             for m in range(3) for c in range(n)])
+    return [vals[c] | vals[n + c] | vals[2 * n + c] for c in range(n)]
 
 
 def clears_to_locations(masks: list[int]) -> tuple[set[str], bool]:
