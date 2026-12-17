@@ -28,6 +28,21 @@ CLEARS = clear_locations()
 ITEM_NAMES = {v: k for k, v in ITEM_IDS.items()}
 
 
+LOCK_CHARS = 0x2F7E04       # masks read by the pnach hook (bit set = locked, 0 = open)
+LOCK_LEVELS = 0x2F7E08
+
+
+def apply_locks(pine: Pine, chars: list[str], levels: list[str]) -> None:
+    """Tell the game's character/level checks what has been received (needs the pnach patch)."""
+    want_c = sum(1 << i for i, c in enumerate(CHARACTERS) if c not in chars)
+    want_l = 0xFFFFFFFF & ~sum(1 << i for i, (n, _) in enumerate(LEVELS) if n in levels)
+    cur = pine.read32_many([LOCK_CHARS, LOCK_LEVELS])
+    if cur[0] != want_c:
+        pine.write32(LOCK_CHARS, want_c)
+    if cur[1] != want_l:
+        pine.write32(LOCK_LEVELS, want_l)
+
+
 def grant_upgrades(pine: Pine, received_names: set[str]) -> int:
     """Set the owned bit for every received upgrade, in all three profile copies. Returns bits written.
     Only touches a record whose first eight upgrades (always owned) are present, i.e. a loaded profile."""
@@ -135,6 +150,8 @@ async def game_watcher(ctx: RotkContext):
                 ctx.pine_ok = True
                 logger.info("Connected to PCSX2")
             masks = read_clears(ctx.pine)
+            if ctx.items_received:
+                apply_locks(ctx.pine, *ctx.owned())
         except (OSError, ConnectionError):
             if ctx.pine_ok:
                 logger.info("Lost connection to PCSX2")

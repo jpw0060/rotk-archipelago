@@ -58,3 +58,6 @@ Characters/levels are NOT locked in game. Static look: character availability is
 
 ## Real upgrade names (v0.1.3)
 Names come from the game's text table, found decompressed in EE RAM (a PCSX2 save state's eeMemory.bin, ~0x1048300) as key\0text pairs (upgradeAraHealth1 -> Strength of Stone ...). Per-character upgrade lists = the UI slot pages at 0x280d40 (37 ids per page, 39 = divider); name keys = pointer table at 0x278498, row = id-2. 78 shuffled upgrades (13 shared + 65 per character type). Free from the start and not shuffled: ids 0-7, 11, 15.
+
+## Locking (v0.1.4, written 2026-12-16, NOT yet live-tested)
+Game gates: FUN_00224460(char,level,mode) == (FUN_00224490 == 2) decides selectability (FUN_00226200 -> state 5); FUN_00223fe0(level,mode) gates level availability (called from 224490, 1f4bd0, 25cbf0, 2478f0). Both replaced by pnach (patches/SLES-52017_9771C478.pnach) with mask lookups: locked-char mask 0x2F7E04, locked-level mask 0x2F7E08 (zero gap in .bss/data, referenced by nothing). Masks zero = everything open, so no client = free play. Client (apply_locks) writes masks each tick. Code written only by pnach at boot, client writes data only (PCSX2 may not drop recompiled blocks for PINE code writes). Helm's Deep Gandalf-only rule is not enforced.

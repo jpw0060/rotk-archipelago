@@ -1,0 +1,21 @@
+// ROTK Archipelago: lock characters/levels. Reads locked masks at 0x2F7E04 (chars) and 0x2F7E08 (levels); zero = open.
+gametitle=Lord of the Rings: The Return of the King (SLES-52017)
+[ROTK Archipelago Lock]
+author=rotk-archipelago
+description=Character/level availability follows the Archipelago client (all open when no client)
+comment=Replaces FUN_00224460 and FUN_00223fe0 with mask lookups
+patch=1,EE,00224460,word,3C08002F
+patch=1,EE,00224464,word,8D0B7E04
+patch=1,EE,00224468,word,8D0C7E08
+patch=1,EE,0022446C,word,008B5806
+patch=1,EE,00224470,word,00AC6006
+patch=1,EE,00224474,word,016C5825
+patch=1,EE,00224478,word,316B0001
+patch=1,EE,0022447C,word,03E00008
+patch=1,EE,00224480,word,39620001
+patch=1,EE,00223FE0,word,3C08002F
+patch=1,EE,00223FE4,word,8D0C7E08
+patch=1,EE,00223FE8,word,008C6006
+patch=1,EE,00223FEC,word,318C0001
+patch=1,EE,00223FF0,word,03E00008
+patch=1,EE,00223FF4,word,39820001
