@@ -1,0 +1,133 @@
+"""Return of the King (PS2, PAL SLES-52017) client. Reads level clears from PCSX2 over PINE
+and sends them as checks. (Locking items in the game is a later step.)"""
+from __future__ import annotations
+
+import asyncio
+import sys
+
+import ModuleUpdate
+ModuleUpdate.update()
+
+import Utils
+from CommonClient import CommonContext, ClientCommandProcessor, gui_enabled, logger, get_base_parser, server_loop
+from NetUtils import ClientStatus
+
+from .data import CHARACTERS, LEVELS, GOAL_LEVEL
+from .pine import GAME_ID, Pine
+from . import LOCATION_IDS
+
+GAME = "Lord of the Rings Return of the King"
+PROFILE = 0x2F2390          # profile base (mode 0 = single player)
+CHAR_REC = 0x244            # per-character records start
+CHAR_STRIDE = 0x3C
+LEVEL_MASK = (1 << len(LEVELS)) - 1   # bits 0..12 = level table index
+
+
+class RotkCommandProcessor(ClientCommandProcessor):
+    def _cmd_game(self):
+        """Show the PCSX2 connection state."""
+        self.output(f"PCSX2: {'connected' if self.ctx.pine_ok else 'not connected'}")
+
+
+class RotkContext(CommonContext):
+    game = GAME
+    items_handling = 0b111
+    command_processor = RotkCommandProcessor
+
+    def __init__(self, server_address, password):
+        super().__init__(server_address, password)
+        self.pine = Pine()
+        self.pine_ok = False
+        self.sent_ids: set[int] = set()
+        self.goal_sent = False
+
+    async def server_auth(self, password_requested: bool = False):
+        if password_requested and not self.password:
+            await super().server_auth(password_requested)
+        await self.get_username()
+        await self.send_connect()
+
+    def on_package(self, cmd: str, args: dict):
+        if cmd == "Connected":
+            self.sent_ids = set(self.checked_locations)
+        elif cmd == "ReceivedItems":
+            for item in args["items"]:
+                logger.info("Received: " + self.item_names.lookup_in_game(item.item))
+
+
+def read_clears(pine: Pine) -> list[int]:
+    """Return the cleared-level bitmask for each character (9 values)."""
+    return pine.read32_many([PROFILE + CHAR_REC + c * CHAR_STRIDE for c in range(len(CHARACTERS))])
+
+
+def clears_to_locations(masks: list[int]) -> tuple[set[str], bool]:
+    names: set[str] = set()
+    goal = False
+    for c, mask in enumerate(masks):
+        for bit, (level, _) in enumerate(LEVELS):
+            if mask & (1 << bit):
+                names.add(f"{level} Clear" if level == "Helm's Deep" else f"{level} Clear ({CHARACTERS[c]})")
+                if level == GOAL_LEVEL:
+                    goal = True
+    return names, goal
+
+
+async def game_watcher(ctx: RotkContext):
+    last = None
+    while not ctx.exit_event.is_set():
+        await asyncio.sleep(1.0)
+        if not ctx.server or not ctx.slot:
+            continue
+        try:
+            if not ctx.pine_ok:
+                if not ctx.pine.connect():
+                    continue
+                if ctx.pine.game_id() != GAME_ID:
+                    logger.warning("PCSX2 is running a different game")
+                    ctx.pine.close()
+                    continue
+                ctx.pine_ok = True
+                logger.info("Connected to PCSX2")
+            masks = read_clears(ctx.pine)
+        except (OSError, ConnectionError):
+            if ctx.pine_ok:
+                logger.info("Lost connection to PCSX2")
+            ctx.pine_ok = False
+            ctx.pine.close()
+            last = None
+            continue
+        if any(m & ~0x3FFFF for m in masks) or masks != last:   # sanity + require 2 identical reads
+            last = masks
+            continue
+        names, goal = clears_to_locations(masks)
+        ids = [LOCATION_IDS[n] for n in names if LOCATION_IDS[n] not in ctx.sent_ids]
+        if ids:
+            ctx.sent_ids.update(ids)
+            await ctx.send_msgs([{"cmd": "LocationChecks", "locations": ids}])
+            logger.info("Sent %d check(s)" % len(ids))
+        if goal and not ctx.goal_sent:
+            ctx.goal_sent = True
+            await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
+
+
+def launch_client(*launch_args: str) -> None:
+    async def main(args):
+        ctx = RotkContext(args.connect, args.password)
+        ctx.auth = args.name
+        ctx.server_task = asyncio.create_task(server_loop(ctx), name="server loop")
+        if gui_enabled:
+            ctx.run_gui()
+        ctx.run_cli()
+        watcher = asyncio.create_task(game_watcher(ctx), name="ROTK watcher")
+        await ctx.exit_event.wait()
+        ctx.server_address = None
+        await watcher
+        await ctx.shutdown()
+
+    import colorama
+    parser = get_base_parser(description="Return of the King client")
+    parser.add_argument("--name", default=None, help="Slot name")
+    args, _ = parser.parse_known_args(launch_args)
+    colorama.init()
+    asyncio.run(main(args))
+    colorama.deinit()

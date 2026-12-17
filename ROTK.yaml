@@ -1,12 +1,15 @@
-# Minimal Archipelago YAML for the Return of the King manual world.
-# Change "name" to your player name (16 characters max), then send this file in.
+# Archipelago YAML for Lord of the Rings: Return of the King (PS2, PAL).
+# Change "name" to your player name (16 characters max).
 name: YourName
-description: Return of the King manual
-game: Manual_TheLordoftheRingsTheReturnoftheKing_Zojalyx
-requires:
-  version: 0.5.1
+description: Return of the King
+game: Lord of the Rings Return of the King
 
-Manual_TheLordoftheRingsTheReturnoftheKing_Zojalyx:
+Lord of the Rings Return of the King:
   progression_balancing: 50
   accessibility: full
-  filler_traps: 0
+  # Which character and level are open from the start ("random" picks one).
+  starting_character: random
+  starting_level: random
+  # Percent of the 98 upgrades that are shuffled into the multiworld.
+  # The rest are available from the start.
+  upgrade_percentage: 60

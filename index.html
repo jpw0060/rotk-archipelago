@@ -27,44 +27,39 @@ footer{margin-top:3rem;color:var(--dim);font-size:.9rem}
 <body>
 <main>
 <h1>The Lord of the Rings: The Return of the King<br>for Archipelago</h1>
-<p class="lead">Play the 2003 action game in a multiworld randomizer. Your level clears are checks, and your characters, levels and upgrades arrive from other players.</p>
+<p class="lead">Play the 2003 action game in a multiworld randomizer with an automatic PCSX2 client. Your level clears are checks, and your characters, levels and upgrades arrive from other players.</p>
 
 <div class="stats">
-<div class="stat"><b>118</b><span>locations</span></div>
+<div class="stat"><b>109</b><span>locations</span></div>
 <div class="stat"><b>9</b><span>characters</span></div>
 <div class="stat"><b>13</b><span>levels</span></div>
-<div class="stat"><b>74</b><span>items</span></div>
+<div class="stat"><b>121</b><span>item names</span></div>
 </div>
 
-<h2>How it works today</h2>
-<p>This is a <strong>manual</strong> world made by Zojalyx. Archipelago has no connection to the game, so you do the bookkeeping in the Manual Client:</p>
-<ol>
-<li>Pick a starting character and level in the client, then play them.</li>
-<li>Clear a level with a character, then click that location in the client to send the check.</li>
-<li>When an item arrives (a character, level or progressive upgrade), you unlock or buy it yourself in the game.</li>
-<li>Finish the Crack of Doom with the Fellowship, then click the goal.</li>
-</ol>
-<div class="note">Per the world's README: beat Crack of Doom first and bring every character to level 20 without buying upgrades, so cheat codes are unlocked and you can level up quickly. Details are in the <a href="https://github.com/Zojalyx/Return-of-the-King-AP-Manual#readme">world's own README</a>.</div>
+<h2>How it works</h2>
+<p>This is a native Archipelago world with its own client. You play the <strong>PAL PlayStation 2</strong> release (<code>SLES-52017</code>) in <strong>PCSX2</strong>. Clearing a level with a character is a check, and the client reads your clears straight from the emulator and sends them for you. The goal is to clear the Crack of Doom.</p>
+<ul>
+<li><b>Locations:</b> 109, one for each level cleared with each character (Helm's Deep is a single clear).</li>
+<li><b>Items:</b> the 9 characters, the 13 levels and 98 upgrades (a share of them you set in the YAML), plus filler.</li>
+</ul>
+<div class="note"><strong>Status:</strong> sending checks and the goal is automatic and tested end to end against a local server. <strong>Locking</strong> characters, levels and upgrades until they arrive is not in the game yet, so for now you follow the item rules yourself: only play characters and levels you have received, and buy upgrades once you have them. The version is <code>0.1.0</code>.</div>
 
 <h2>Join a game</h2>
 <ol>
-<li>Install <a href="https://github.com/ArchipelagoMW/Archipelago/releases">Archipelago</a>.</li>
-<li>Download the two files below from the <a href="https://github.com/Zojalyx/Return-of-the-King-AP-Manual/releases/tag/V1.7">V1.7 release</a> (latest at time of writing) and put them in Archipelago's <code>lib/worlds</code> folder:
-<ul><li><code>manual_thelordoftheringsthereturnoftheking_zojalyx.apworld</code></li><li><a href="https://raw.githubusercontent.com/Zojalyx/Return-of-the-King-AP-Manual/HEAD/manual_stable_20241119.apworld"><code>manual_stable_20241119.apworld</code></a>, the Manual base this world may need (from the repository's main files)</li></ul></li>
-<li>Download <a href="ROTK.yaml">ROTK.yaml</a>, set your player name, and send it to the host before the deadline.</li>
-<li>When the room is ready, open Archipelago Launcher, choose <b>Manual Client</b>, and connect with the room address and your name.</li>
+<li>Install <a href="https://github.com/ArchipelagoMW/Archipelago/releases">Archipelago</a> (0.6.x).</li>
+<li>Download <a href="lotr_rotk.apworld">lotr_rotk.apworld</a> and put it in Archipelago's <code>custom_worlds</code> folder, or double-click it so the Launcher installs it.</li>
+<li>Download <a href="ROTK.yaml">ROTK.yaml</a>, set your player name and options, and send it to the host before the deadline.</li>
+<li>In PCSX2, open Settings, choose Advanced, and turn on <b>Enable PINE</b> (tick Settings, Show Advanced Settings first if you can't see it). Start the game from a profile you are happy to play from.</li>
+<li>Open the Archipelago Launcher, choose <b>Return of the King Client</b>, connect with the room address and your player name, and play.</li>
 </ol>
 <p>
+<a class="btn" href="lotr_rotk.apworld" download>Download the apworld</a>
 <a class="btn" href="ROTK.yaml" download>Download ROTK.yaml</a>
-<a class="btn" href="https://github.com/Zojalyx/Return-of-the-King-AP-Manual/releases/tag/V1.7">World files (V1.7)</a>
 </p>
-
-<h2>Automatic mode (in development)</h2>
-<p>I'm building a client that makes this behave like a normal Archipelago game: it reads the emulator's memory, sends a check when you clear a level, and keeps characters, levels and upgrades locked until the server sends them. It targets the PAL PlayStation 2 release (<code>SLES-52017</code>) running in PCSX2.</p>
-<p>Status: the save-data layout has been traced in the game's code but not yet confirmed in a running game. <strong>It is not released.</strong> Until it is, play with the manual client above. Progress notes are in the <a href="https://github.com/jpw0060/rotk-archipelago/tree/main/dev-notes">dev-notes</a> folder of this repository.</p>
+<p>The client currently supports macOS and Linux (the PCSX2 socket location it uses); Windows support is not done.</p>
 
 <h2>Credits</h2>
-<p>The Archipelago world, locations and items are by <a href="https://github.com/Zojalyx">Zojalyx</a>; this page only links to their files. <a href="https://archipelago.gg">Archipelago</a> is by its community. This is an unofficial fan project and is not affiliated with the game's publishers.</p>
+<p>The earlier manual version of this game for Archipelago is by <a href="https://github.com/Zojalyx/Return-of-the-King-AP-Manual">Zojalyx</a>; this world is a separate, native implementation and does not use its files. <a href="https://archipelago.gg">Archipelago</a> is by its community. This is an unofficial fan project and is not affiliated with the game's publishers.</p>
 <footer>Page source: <a href="https://github.com/jpw0060/rotk-archipelago">jpw0060/rotk-archipelago</a></footer>
 </main>
 </body>

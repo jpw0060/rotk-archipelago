@@ -31,3 +31,18 @@ Next: runtime check in PCSX2 (PINE): read 0x2f2390.. before/after clearing a lev
 
 ## IMPORTANT: which apworld
 The V1.7 RELEASE file (sha256 a9a96b02...) has 118 locations / 74 items (progressive upgrades per character, 13 level items, 9 character items, extra locations such as path clears and gallery items). The file at the repo's main branch (112 / 98 items, individual named upgrades) is an OLDER build. The auto client must target the exact apworld the host generates with; item and location IDs come from that file.
+
+## PINE confirmed (2026-12-16)
+PCSX2 2.8.2 PINE socket on macOS: $TMPDIR/pcsx2.sock (unix socket, not TCP). Packet: u32 total_len, u8 opcode, args; reply u32 len, u8 status(0=ok), data. Opcodes: read8/16/32/64=0..3, write=4..7, title=0xB, id=0xC, status=0xF. Game id read back: SLES-52017.
+Fresh profile at 0x2f2390: nine identical char records (base+0x244+c*0x3c), word 6 = 0x3f800000 (1.0f). Stride confirmed. Next: clear a level and diff.
+
+## First confirmed clear (2026-12-16, relaunched from the saved card)
+After clearing the first level (Helm's Deep) with Gandalf, only Gandalf's record (base 0x2f2390 + 0x244 + 3*0x3c) changed: word0 = 1 (bit 0 set), word6 1.0f -> 2.0f, words 7,8 = 0x450d4000 (2260.0f), word13 = 2, word14 = 10. All records now have word2 = 0x80ff (profile-loaded marker).
+=> word0 is the per-character cleared-levels bitmask; bit 0 = Helm's Deep. Bit <-> level mapping for the other levels is still a hypothesis (level-table index 0..12); the 1P completion list (0,1,15,3..12,16,17) suggests ids are not simply the table index, so confirm by clearing 1-2 more levels.
+Note: PCSX2 PINE handles one client at a time; don't poll more than a few hundred words per snapshot.
+
+## Level id -> bit (code-derived, only bit 0 observed)
+Scene-index -> level-id table at 0x288b40: indices 0..12 map to ids 0..12 (identity), so the 13 main levels in the 0x288d20 table use bit = table index (hel01=0, pat01=1, pat02=2, min02=3, pel01=4, bla01=5, ise01=6, min00=7, min04=8, osg01=9, she01=10, cir00=11, cra01=12). Bonus scenes 13+ map elsewhere (13->0, 14->11, 15->2).
+Mark-clear fn FUN_00223e80: when id 2 is set it also sets id 15; id 14 also sets 11. That is why the game's completion list uses 15 instead of 2.
+The profile has 18 ids (0..17); the client should only watch bits 0..12 of word0 of each char record.
+Names for those bits still use the manual's guesses (see data.py). Verify 1-2 more levels when convenient.
